@@ -1,0 +1,45 @@
+configuration:
+  domain:
+    name: Domain
+    description: >-
+      Host name you open Bitwarden on, without https://. Add the port if it is not 443, for example
+      vault.example.com:8443.
+  installation_id:
+    name: Installation ID
+    description: From https://bitwarden.com/host/
+  installation_key:
+    name: Installation key
+    description: From https://bitwarden.com/host/
+  ssl:
+    name: Serve HTTPS
+    description: Turn off only when a reverse proxy or tunnel adds HTTPS in front of the app.
+  certfile:
+    name: Certificate file
+    description: File in /ssl, such as fullchain.pem. Leave empty for a self-signed certificate.
+  keyfile:
+    name: Private key file
+    description: File in /ssl, such as privkey.pem.
+  disable_user_registration:
+    name: Disable new accounts
+    description: Turn on after you have created your own accounts.
+  admin_emails:
+    name: Admin emails
+    description: Addresses allowed to sign in to /admin. The sign-in link is emailed, so SMTP is needed.
+  smtp_host:
+    name: SMTP server
+  smtp_port:
+    name: SMTP port
+  smtp_ssl:
+    name: SMTP implicit TLS
+    description: On for port 465. Off for STARTTLS, usually port 587.
+  smtp_username:
+    name: SMTP username
+  smtp_password:
+    name: SMTP password
+  smtp_from:
+    name: Sender address
+  env_vars:
+    name: Extra Bitwarden settings
+    description: Any other Bitwarden Lite environment variable, as a name and a value.
+network:
+  8080/tcp: Web vault and API (HTTPS or HTTP, depending on the options)

@@ -1,0 +1,50 @@
+name: Bitwarden Lite
+version: "0.1.0"
+slug: bitwarden_lite
+description: Self-hosted Bitwarden password manager server, stored in SQLite
+url: https://bitwarden.com/help/install-and-deploy-lite/
+arch:
+  - aarch64
+  - amd64
+stage: experimental
+startup: application
+# SQLite and the data-protection keys must be captured together and at rest.
+backup: cold
+timeout: 30
+map:
+  # Bitwarden keeps everything under /etc/bitwarden, so mount the app's data there.
+  - type: data
+    path: /etc/bitwarden
+  - type: ssl
+# run.sh serves HTTP or HTTPS on this one port, depending on the ssl option.
+ports:
+  8080/tcp: 8443
+webui: "[PROTO:ssl]://[HOST]:[PORT:8080]"
+watchdog: "[PROTO:ssl]://[HOST]:[PORT:8080]/alive"
+options:
+  domain: null
+  installation_id: null
+  installation_key: null
+  ssl: true
+  disable_user_registration: false
+  admin_emails: []
+  env_vars: []
+schema:
+  domain: match(^[A-Za-z0-9.-]+(:[0-9]{1,5})?$)
+  installation_id: match(^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$)
+  installation_key: password
+  ssl: bool
+  certfile: str?
+  keyfile: str?
+  disable_user_registration: bool
+  admin_emails:
+    - email
+  smtp_host: str?
+  smtp_port: port?
+  smtp_ssl: bool?
+  smtp_username: str?
+  smtp_password: password?
+  smtp_from: email?
+  env_vars:
+    - name: match(^[A-Za-z_][A-Za-z0-9_]*$)
+      value: str
