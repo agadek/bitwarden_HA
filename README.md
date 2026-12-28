@@ -22,5 +22,12 @@ docker build -t local/bitwarden-lite bitwarden_lite
 tests/smoke.sh local/bitwarden-lite
 ```
 
-To move to a new Bitwarden release, change the tag in `bitwarden_lite/Dockerfile`, raise `version`
-in `bitwarden_lite/config.yaml`, add a `CHANGELOG.md` entry, and run the smoke test.
+### New Bitwarden versions
+
+Every day, a [workflow](.github/workflows/update.yaml) looks for a new Bitwarden Lite version. If
+there is one, it opens a pull request that updates the image, app version and changelog, and runs the
+smoke test on it. Home Assistant offers the update after the pull request is merged. To check sooner,
+run the workflow from the **Actions** tab, or run `scripts/update-bitwarden.sh` locally.
+
+The workflow needs **Settings > Actions > General > Allow GitHub Actions to create and approve pull
+requests** to be on.
