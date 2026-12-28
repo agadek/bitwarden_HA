@@ -12,8 +12,45 @@ This is a community project. It is not affiliated with Bitwarden Inc. or Home As
 Or add it by hand: open the app store in Home Assistant, choose **Repositories** from the menu, and
 add `https://github.com/agadek/bitwarden_HA`.
 
-Then install **Bitwarden Lite** and follow [its documentation](bitwarden_lite/DOCS.md). Home Assistant
-builds the image on your machine, on top of the official Bitwarden one.
+Then install **Bitwarden Lite**. Home Assistant builds the image on your machine, on top of the
+official Bitwarden one.
+
+## Configure
+
+1. Get a free installation ID and key at <https://bitwarden.com/host/>.
+2. In the app's **Configuration** tab, fill in the options. For example, with a certificate that
+   Home Assistant already has in `/ssl`:
+
+   ```yaml
+   domain: vault.example.com:8443
+   installation_id: 00000000-0000-0000-0000-000000000000
+   installation_key: your-installation-key
+   ssl: true
+   certfile: fullchain.pem
+   keyfile: privkey.pem
+   disable_user_registration: false
+   admin_emails: []
+   env_vars: []
+   ```
+
+3. Start the app. The first start creates the database, so give it a minute.
+4. Open `https://` followed by your domain and create your account.
+5. Set `disable_user_registration` to `true` and restart the app, so nobody else can sign up.
+6. In the Bitwarden apps and extensions, choose **Self-hosted** when signing in and enter the same
+   address.
+
+`domain` is the address you open Bitwarden on, without `https://`. Include the port unless it is 443.
+
+Bitwarden needs HTTPS. Pick one:
+
+| Setup | Options |
+| --- | --- |
+| Certificate in `/ssl` | `ssl: true`, with `certfile` and `keyfile` |
+| Reverse proxy or tunnel that adds HTTPS | `ssl: false`, and point the proxy at port 8443 over HTTP |
+| Just trying it out | `ssl: true`, without `certfile` and `keyfile`. Uses a self-signed certificate, which the mobile apps refuse. |
+
+Email, the admin portal, backups and all other options are described in the
+[app documentation](bitwarden_lite/DOCS.md).
 
 ## Develop
 
