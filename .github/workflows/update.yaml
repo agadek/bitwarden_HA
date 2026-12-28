@@ -1,0 +1,65 @@
+name: Check for a new Bitwarden version
+
+on:
+  schedule:
+    - cron: "23 6 * * *" # Every day, 06:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: update-bitwarden
+
+jobs:
+  update:
+    name: Open an update pull request
+    # A run started by hand from another branch must not base the update on it.
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Update the app files
+        id: update
+        run: |
+          version="$(scripts/update-bitwarden.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Open the pull request and test it
+        if: steps.update.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          branch="update/bitwarden-$VERSION"
+
+          # One pull request per version. A closed one means the version was turned down.
+          if [ -n "$(gh pr list --head "$branch" --state all --json number --jq '.[].number')" ]; then
+            echo "There is already a pull request for $VERSION."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "Update Bitwarden Lite to $VERSION"
+          git push --force origin "$branch"
+
+          url="$(gh pr create --head "$branch" --title "Update Bitwarden Lite to $VERSION" \
+            --body "Bitwarden Lite $VERSION is out. Read the [release notes](https://bitwarden.com/help/releasenotes/) before merging, because an update can change the database.
+
+          Home Assistant offers the update once this is merged. Back up the app first.")"
+          echo "$url"
+
+          # GitHub holds back pull request checks on pull requests opened by a workflow, so start
+          # the test directly. Its result shows up on the pull request.
+          gh workflow run test.yaml --ref "$branch"
+
+          # Close update pull requests for older versions.
+          gh pr list --state open --json number,headRefName \
+            --jq ".[] | select(.headRefName | startswith(\"update/bitwarden-\")) | select(.headRefName != \"$branch\") | .number" |
+            while read -r number; do
+              gh pr close "$number" --delete-branch --comment "Replaced by $url"
+            done
