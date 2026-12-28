@@ -68,3 +68,11 @@ run the workflow from the **Actions** tab, or run `scripts/update-bitwarden.sh` 
 
 The workflow needs **Settings > Actions > General > Allow GitHub Actions to create and approve pull
 requests** to be on.
+
+## Source and maintainer
+
+- **This app:** [agadek/bitwarden_HA](https://github.com/agadek/bitwarden_HA). Report problems with the
+  app in its [issues](https://github.com/agadek/bitwarden_HA/issues).
+- **Bitwarden Lite image:** [bitwarden/self-host](https://github.com/bitwarden/self-host/tree/main/bitwarden-lite),
+  which packages the server from [bitwarden/server](https://github.com/bitwarden/server).
+- **Maintainer:** Andrzej ([@agadek](https://github.com/agadek))
